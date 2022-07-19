@@ -1,6 +1,5 @@
 Welcome to the ClientServer wiki!
 Copyright (C) 2021 Ilya Entin.
-Copyright (C) 2021 Ilya Entin.
 
 ### Fast Linux Lockless Clent-Server with FIFO and TCP clients
 
