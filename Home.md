@@ -25,7 +25,7 @@ in the default blocking mode the process is hanging on open(fd, ...) until anoth
 The process can be gracefully shutdown in this case if another end of the pipe opened for writing or reading\
 appropriately. Special code is necessary to handle this procedure, and it is successful only with controlled shutdown\
 initiated by SIGINT. This is a serious restriction, in particular, the server cannot be protected from client\
-crashes which put the server in a non responding state.
+crashes which puts the server in a non responding state.
 
 To solve this problem the writing ends of the pipes are opened in a non blocking\
 mode: open(fd, O_WRONLY | O_NONBLOCK). With this modification the client being down\
@@ -34,13 +34,14 @@ for any reason leaves the server in a valid state, and can be restarted.\
 
 The number and identity of fifo and tcp clients are not known in advance.\
 Tcp clients are using the standard ephemeral port mechanism.\
-For the fifo clients an analogous acceptor method was designed.\
-The fifo acceptor is a special pipe waiting for a request of a new session\
-from the starting client on a blocking fd read open(...) call. The acceptor loop\
-is unblocked when the the client opens the writing end of the acceptor pipe.\
-Acceptor creates then a new pipe, a new session object, and sends to the the client\
-the unique index which is analogous to the  ephemeral port in the tcp case.\
-The client starts running.
+For the fifo clients an analogous acceptor method is used.\
+The fifo acceptor is a special pipe waiting for a request for a new session\
+from the starting client on a blocking fd read open(...) call. The client\
+generates UUID and sends this name to the acceptor. The server then creates\
+a new pipe with this name in the appropriate directory and sends back to the\
+client info containing the state of the server necessary for running.\
+System wide unique pipe name plays the same role as a unique combination of\
+tcp address and ephemeral port in the tcp case. The client starts running.
 
 .........
 
@@ -207,10 +208,10 @@ Client can request diagnostics for a specific task to show details of all stages
 This setting is '"Diagnostics" : true' in the ClientOptions.json. It enables diagnostics only\
 for that client.
 
-To run the Google tests:\
+To run Google tests:\
 './testbin'\
 or './runtests.sh <number repetitions>' \
-in the project root.
+in the project root. './runtests.sh -h' for help.
 
 To run the tests from any directory outside of the project\
 create a directory anywhere, make a soft link to the\
@@ -219,14 +220,16 @@ testbin from the project_root, issue './testbin' command.\
 Note that testbin is not using program options. Instead, it is using\
 defaults.
 
-Script profile.sh runs automatic profiling of the server and clients.\
+Script profile.sh runs profiling of server and both client types.\
  The usage is\
-'./profile.sh'\
-in the project root. Two directories for clients should exist with necessary files\
-and links. See profle.sh for details.
+'./profile.sh' in the project root. Two directories for clients\
+should exist with necessary files and links.
 
-The conventional procedure in this project includes thread and memory sanitizer runs and performance\
-profiling of every commit. Sanitizer warnings are considered failures and are not accepted.
+Script checkstuff.sh runs builds and tests with both g++ and clang++, with and without\
+sanitizers. Run './checkstuff -h' to see usage.
+
+We run memory and thread sanitizer and performance profiling before every commit.\
+Warnings are considered failures.
 
 =======
 ### Fast Lockless Linux Client-Server with TCP and FIFO clients
