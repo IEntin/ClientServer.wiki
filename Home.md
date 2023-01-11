@@ -1,109 +1,276 @@
-Code Challenge
+Copyright (C) 2021 Ilya Entin.
 
-Simpli.fi processes hundreds of thousands of requests every second in datacenters across the globe. Because of this, we have to have a system that's very performant. On the other hand, one way that we maintain a competitive edge is by being able to adapt to meet a huge variety of clients' needs. Therefore, our system has to also be maintainable, adaptable, and manageable. We must also be very fast-paced. The ability to tweak the system on short notice can mean the difference between keeping or losing hundreds of thousands of dollars worth of contracts.
+### Fast Linux Lockless Clent-Server with FIFO and TCP clients
 
-For this challenge, we want you to implement a simplified version of our matching process. We get bidding requests that look like:
+To test this software clone the project and use deploy.sh script in the project root.\
+Run './deploy.sh -h' to see the details.
 
-http://bid.simpli.fi/ck_bid?kw=mazda+cars&size=320x250&ip=67.10.32.95&user_agent=Mozilla%2f5.0%20%28compatible%3b%20MSIE%209.0%3b%20Windows%20NT%206.0%3b%20Trident%2f5.0%29
+Prerequisites:
 
-Our matching process must determine, based on this ad request, if we have any ads which it makes sense to serve at that moment to the user who generated that request.
+Header only boost libraries, currently boost 1_81.
 
-There are three parts to this challenge.
-Part I
+google tests must be installed:\
+sudo apt-get install libgtest-dev\
+sudo apt-get install cmake\
+cd /usr/src/gtest\
+sudo cmake CMakeLists.txt\
+sudo make\
+sudo cp lib/*.a /usr/lib
 
-In the requests.log file attached, you'll find 10,000 bid requests of the form above. In the ads.txt file, you'll find specifications for 1,000 ads. The format of the ad specification is
+The compiler must support c++20\
+clang, currently 14.0.0\
+and/or\
+gcc, currenrly 11.3.0\
+some previous versions will do as well.
 
-1234, 320, 250, 1.0, ["mazda", 0.0, "cars", 0.5, "mazda3", 1.5]
+This server works with multiple mixed tcp and fifo clients.
 
-where the first field is the ad id, the second field is the width of the ad in pixels, the third field is the height of the ad in pixels, the fourth field is the default bid for the ad, and the fifth field is an array that contains pairs of keywords and bids for those keywords. If a keyword has a bid of 0.0, then the ad's default bid should be used. In the example above, the first keyword is "mazda" and the corresponding bid is 0.0, so the campaign bid of 1.0 should be used. The second keyword is "cars" with a bid of 0.5, and the third keyword is "mazda3" with a bid of 1.5. You may assume that keywords consist of a single word with no spaces (but possibly other characters).
+Tcp communication layer is using boost Asio library. Every session is running in its own thread\
+(io_context per session). This approach has its advantages and disadvantages. There is an\
+overhead of context switching but connections are independent hence more reliable, the logic\
+is simpler and allows new features like waiting mode, see below.
 
-Each ad has a maximum bid amount. If more than one ad matches, the one with the highest bid should be returned. The request above has "mazda" and "cars" as keywords; the bid should be 1.0 because "mazda" has the default bid.
+Session can be extremely short-lived, e.g. it might service one submillisecond request or\
+in another extreme it can run for the life time of the server. With this architecture it\
+is important to limit creation of new threads and use thread pools. 
 
-Your code should be written in a systems language such as C, C++, Java or C# and should:
+This server is using thread pools for both tcp and fifo sessions, see ThreadPool class for a\
+generic thread pool. Thread pool creates threads on demand comparing the number of objects of a given\
+class and the number of already created threads. This prevents creation of redundant threads possible if\
+maximum allowed by the configuration were created in advance.
 
-    Load the ads from ads.txt.
-    Read requests from standard input (we're not asking you to implement a web server!).
-    Attempt to match each request with an ad.
-        The size of the ad should match exactly.
-        At least one of the keywords should match.
-        If a match is found, print out a string with the format 12345, 1.5 where 12345 is the id of the matching ad and 1.5 is the bid value for the highest-valued matching keyword.
-        If no match is found, print out "0, 0.0".
-        Print one match per line of output.
+In some cases fifo has better performance and possibly stronger security than tcp. Due to protocol\
+with predictable sequence of reads and writes, it is possible to make pipes bidirectional. This\
+situation is unlike e.g. chat application or similar when unidirectional fifo is normally used.\
+In this application after every write the code closes write file descriptor and opens read fd for the\
+same end of the pipe, and so on. This significantly simplifies the setup - one fifo per client. See\
+below fragments of configuration in ServerOptions.json for the server and ClientOptions.json for clients.\
+Testing showed that performance impact of fd reopening is small especially for large batches.
 
-You can use whatever external libraries you see fit (so long as they are also available to us), and there are no restrictions on the format of your code or compilation except that it should be easy to compile (Make, CMake, Ant systems, etc.)
+Special consideration was given to the shutdown process of fifo server and clients. The problem is that\
+in the default blocking mode the process is hanging on open(fd, ...) until another end of the pipe is open too.\
+The process can be gracefully shutdown in this case if another end of the pipe opened for writing or reading\
+appropriately. Special code is necessary to handle this procedure, and it is successful only with controlled shutdown\
+initiated by SIGINT. This is a serious restriction, in particular, the server cannot be protected from client\
+crashes which puts the server in a non responding state.
 
-cat requests.log | ./your_program > output.txt
+To solve this problem the writing ends of the pipes are opened in a non blocking\
+mode: open(fd, O_WRONLY | O_NONBLOCK). With this modification the client being down\
+for any reason leaves the server in a valid state.\
+........
 
-Part II
+The number and identity of fifo and tcp clients are not known in advance.\
+Tcp clients are using the standard ephemeral port mechanism.\
+For fifo clients an analogous acceptor method is used.\
+The fifo acceptor is a special pipe waiting for a request for a new session\
+from the starting client on a blocking fd read open(...) call. The client\
+unblocks the pipe by opening its writing end. The server generates UUID,\
+creates a new pipe with this name in the appropriate directory, and\
+sends pipe name and status information to the client.\
+It is also necessary to synchronize access to the acceptor, so that only\
+one starting client unblocks acceptor at a time. A named mutex (boost\
+interprocess library) makes it. Tests show that any number of fifo clients\
+can be started concurrently by the script checkmulticlients.sh.\
+System wide (actually globally) unique pipe name is an analogy of the\
+unique combination of ip address and ephemeral port in the tcp case.\
+In practice, this allows concurrent running of multiple clients without manual\
+ configuration.
 
-We work with several exchanges, and each one sends us bid requests in a different format. Using your code from Part I as a starting point, add the ability to handle requests that take the form
+.........
 
-http://simpli.fi/kal_el?keywords=cars+mazda&ad_width=320&ad_height=250&user_ip=67.10.32.95&browser_agent=Mozilla%2f5.0%20%28compatible%3b%20MSIE%209.0%3b%20Windows%20NT%206.0%3b%20Trident%2f5.0%29
+There are configurable  restrictions on the number of tcp and/or fifo sessions the server\
+is handling. If a new client exceeds this limit it remains up but enrers a waiting mode.\
+When one of the previously started clients exits, the waiting client at the head of the\
+queue starts running.\
+Another restriction is on the total number of sessions.\
+Both restrictions can be enabled at the same time. The second takes precedence.
+There can be any number of waiting clients.\
+A waiting client can also be closed and tried again later.\
+The relevant settings are "MaxTcpSessions", "MaxFifoSessions" and "MaxTotalSessions"\
+in the ServerOptions.json.
 
-Part III
+Generally, the number of clients is limited only by hardware performance, in particular\
+by the number of cpu cores.\
+This server was tested with up to 20 clients with mixed client types. The server and all\
+clients are running on the same desktop which, of course, is not a realistic usage.\
+Observed latency is proportional to the number of clients. We explain this by\
+proportionally increasing load on work threads running processing logic on the desktop with\
+only 4 cores. This is the bottleneck, not the transport operations. Performance is expected\
+to improve with increase of the number of cpu cores.
 
-Now suppose a client wants to serve an ad only to iPad users.
+........
 
-You do not have to implement a solution to this problem (though feel free to write code if you want), but please write a few words about how you would handle this modification to the problem. What assumptions have you made in your code to this point that would no longer be valid? What would you change? How would your changes impact performance?
-Submission
+Another note on named pipes:\
+The code is increasing the pipe size to make read and write "atomic".\
+This operation requires sudo access if requested size exceeds 1MB\
+(with used configuration, original buffer size is 64 KB). If more than 1MB is necessary:\
+sudo ./server\
+and\
+sudo ./client\
+in appropriate directories.\
+The same for scripts profile.sh and runtests.sh.\
+If you do not have sudo access, binaries and scripts will still run for any\
+requested size but buffer size will not be changed and setPipeSize(...) will\
+log an error "Operation not permitted".\
+This option can be disabled altogether by setting\
+"SetPipeSize", false in ServerOptions.json and ClientOptions.json.
 
-Please submit your code as a pull request against this repo.
+If fifo is not an option the client can switch to the tcp mode and reconnect to the server without\
+stopping the server.
 
-We're going to review this as a sample of your professional work, thus please include all tests, tooling and documentation you'd normally produce for professional level work. We'll be reviewing all artifacts for readability, maintainability, design and correctness. In other words, unlike other code challenges, there's no 'trick' we're looking for here.
+Lockless. Processing batches of requests is lockless. Queues of tasks and sessions are\
+still using locks, but this type of locking is relatively rare for large tasks and does not\
+affect overall performance.
 
-We just want your best example of your own good, solid, code.
+Memory Pooling. Business code and compression/decompression are not allocating after startup.
 
-Finally, amend this README with build instructions as well as test and design documentation as needed.
+Builtin optional LZ4 compression.
 
-Part 1
+Server allows multi phase request processing. The preprocessor phase in the current code\
+is generation of the specific key and sorting requests by this key.
 
-Building and running:
+Business logic, compression, task multithreading, and communication layers are decoupled.
 
-build cmd
-	 'make' or 'make sftask'
-run cmd
-	'cat requests.log | ./sftask > output.txt'
+Business logic is an example of financial calculations I once worked on. This logic finds keywords in the request from another document and performs financial calculations based on the results of this search. There are 10000 requests in a batch, each of these requests is compared with 1000 entries from another document containing keywords, money amounts and other information. The easy way to understand this logic is to look at the responses with diagnostics turned on. The single feature of this code referred in other parts of the application is a signature of the method taking request string_view as a parameter and returning the response string. Different logic from a different field, not necessarily finance, can be plugged in.
 
-Currently application is shutting down when requests.log is read.
-Real web server would wait for next logs.
+To measure the performance of the system the same batch is repeated in an infinite loop, but every time it is created anew from a source file. The server is processing these batches from scratch in each iteration. With one client processing one batch takes about 10 milliseconds on desktop with 4 CPU cores and on Ubuntu 22.04. Printing to the terminal doubles the latency, use ./client > /dev/null or write output to the file to exclude/reduce printing latency.
 
-There are builtin facilities for application testing:
+To test the code manually (not using deploy.sh):
 
-1) build with command 'make SANITIZE=1' for detection of code defects. Sanitizers address, undefined, leak
-enabled together.
-2) build with command 'make SHOW=1' will print detailed output of calculations.
-It will also print the latency in seconds.
-3) Code allows to detect and remove duplicates in ads.txt.
+1. clone the repository
 
-All options may be enabled together. I was developing  with the command 'make SHOW=1 SANITIZE=1'.
+2. build the app
 
-I suppose the program should not shut down on no input to imitate web server. I created pull request for this change.
+make arguments:
 
-Part2:
-There are two format changes
-1) keywords: 'kw=' is changed to 'keywords='.
-2) size format changed.
-The code was changed to detect each change separately, so mixed cases are handled too.
+SANITIZE = [ aul | thread |  ] By default disabled.\
+  aul stands for address,undefined,leak. aul and thread sanitizers\
+  cannot be used together.\
+PROFILE = [ 1 | 0 |  ] By default disabled.\
+ENABLEPCH = [ 1 | 0 |  ] By default enabled.\
+  add 'ENABLEPCH=0' to the make command to disable PCH.\
+OPTIMIZE = [ -O3 | any |  ] By default -O3.\
+CMPLR = [ clang++ | g++ |  ] By default clang++.
 
-Generally, there could be numerous different formats. To handle, one could use pointers to member functions,
-and add overrides of the parsing routines for each format. I tried a more generic regex approach, but did not pursue it because of significant performance deterioration.
+There are four targets:\
+server client testbin runtests.\
+runtests is a pseudo target which invokes running\
+tests if this target is older than test binary testbin.\
+By default all targets are built:\
+'make -j4'\
+(4 is the number of cpu cores)\
+Any combination of targets can be specified, e.g.\
+'make -j4 server client'
 
-To test
-make SHOW=1 SANITIZE=1
-cat requestsDifFormat.log | ./sftask > output.txt
+3. run\
+server:
 
-This log is not matching any of ads.
-To test, I added keywords and changed the size in this log.
+Change settings for FIFO and tcp in ServerOptions.json:
 
-Part3:
-One could look for 'iPad' r 'ipad' as a separate word in the user_agent in the log.
-There are quite a few examples in the requests.log:
+server:\
+fifo:\
+  "FifoDirectoryName" : "directory anywhere with appropriate permissions",\
+  "AcceptorName" : "Acceptor", named pipe for fifo acceptor.
 
-......38&user_agent=Mozilla/5.0%20(iPad;%
-......_bid?user_agent=Mozilla/5.0%20(iPad;%20CPU%20OS%206
+tcp:
+  "TcpPort" : "49152",\
+  "Timeout" : 5,
 
-To be able to send bids to only ipad group of clients, log should contain additional parameter(s).
-I believe this feature would not substantially affect the performance.
+client #1:\
+communication type:\
+  "CommunicationType" : ["TCP" | "FIFO"]
 
-1) read new parameter in the log, e.g., 'send_only_ipad = <0|1>'.
-2) parse user_agent portion of the log to determine ipad client.
+fifo:\
+  "FifoDirectoryName" : "the same as for the server",\
+  "AcceptorName" : "Acceptor", the same as for the server
+
+tcp:\
+  "ServerHost" : "server hostname",\
+  "TcpPort" : "49152"
+
+To start:\
+in the server terminal\
+cd project_root\
+./server
+
+in another client terminal\
+cd project_root\
+./client
+
+To run the server outside of the project create a directory, copy server binary,\
+make a soft link to the project_root/data directory, copy ServerOptions.json\
+to this directory, and issue './server' command.
+
+Similarly for the client: create a directory, copy binary client, make a soft link to data\
+directory, copy ClientOptions.json, and run './client'.
+
+No special requirements for the hardware.\
+Using laptop with 4 cores and 4GB RAM to run the server and up to 5 fifo and tcp clients.\
+Running Linux Mint 20.2.\
+Multiple runtime options are in ServerOptions.json and ClientOptions.json files\
+in corresponding directories.
+
+Some of these:
+
+LogThreshold controls the amount of logging selecting one of 5 levels
+TRACE, DEBUG, INFO, WARN, and ERROR, e.g. with setting
+"LogThreshold" : "INFO"
+log statements with level INFO and higher will be printed.
+
+Compression\
+"Compression" : "LZ4"\
+If the value is empty or different the compression is disabled.
+
+"Timing" prints elapsed times between selected lines of the code. Currently it shows client latency\
+for the batch of 10000 requests and the total run time for the server. See Chronometer class in the code.
+
+"DYNAMIC_BUFFER_SIZE" is the size of the memory pool entries.\
+This parameter controls the task size(the number of requests in the batch) and\
+memory footprint of the application. The latter is important for embedded systems.
+
+"NumberTaskThreads" is the number of work threads. The default\
+value 0 means that the number of threads is std::hardware_concurrency
+
+Client can request diagnostics for a specific task to show details of all stages of business calculations.\
+This setting is '"Diagnostics" : true' in the ClientOptions.json. It enables diagnostics only\
+for that client.
+
+To run Google tests:\
+'./testbin'\
+or './runtests.sh <number repetitions>' \
+in the project root. './runtests.sh -h' for help.
+
+To run the tests from any directory outside of the project\
+create a directory anywhere, make a soft link to the\
+project_root/data directory in this new directory and copy the binary\
+testbin from the project_root, issue './testbin' command.\
+Note that testbin is not using program options. Instead, it is using\
+defaults.
+
+Script profile.sh runs profiling of server and both client types.\
+ The usage is\
+'./profile.sh' in the project root. Two directories for clients\
+should exist with necessary files and links.
+
+Script checkstuff.sh runs builds and tests application with both\
+g++ and clang++, with and without sanitizers. Run './checkstuff -h' to see usage.
+
+We run memory and thread sanitizer and performance profiling for every commit.\
+Warnings are considered failures.
+
+=======
+### Fast Lockless Linux Client-Server with TCP and FIFO clients
+
+Using both bidirectional named pipes and tcp.\
+Lockless: except infrequent queue operations.\
+Processing batches of requests  without locking.\
+Optimized for cache friendliness.\
+Business logic, tasks multithreading, and communication layer are decoupled.
+
+Memory pooling. Most of processing in stable regime after startup is not allocating.\
+Tuning the memory pool size allows to drastically reduce memory footprint of the software,\
+especially of the client, with moderate speed decrease, which can in turn reduce hardware\
+requirements.
+
+Business logic is an example of financial calculations. It can be replaced with any other\
+batch processing from a different field, not necessarily financial.
