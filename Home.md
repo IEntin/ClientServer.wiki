@@ -2,12 +2,12 @@ Copyright (C) 2021 Ilya Entin.
 
 ### Fast Linux Lockless Clent-Server with FIFO and TCP clients
 
-To test this software clone the project and use deploy.sh script in the project root.\
+To test this software clone the project, run makeCrypto.sh, and use deploy.sh script in the project root.\
 Run './deploy.sh -h' to see the details.
 
 Prerequisites:
 
-Header only boost libraries, currently boost 1_81.
+Header only boost libraries, currently boost 1_82.
 
 google tests must be installed:\
 sudo apt-get install libgtest-dev\
@@ -160,7 +160,7 @@ tcp:
 
 client #1:\
 communication type:\
-  "CommunicationType" : ["TCP" | "FIFO"]
+  "ClientType" : ["TCP" | "FIFO"]
 
 fifo:\
   "FifoDirectoryName" : "the same as for the server",\
