@@ -3,15 +3,17 @@ Copyright (C) 2021 Ilya Entin.
 ### Fast Linux Lockless Client-Server with FIFO and TCP clients, encryption and compression
 
 To test this software clone the project, run './makeCrypto.sh <Crypto++ zip file name>'.\
-This script will download requested source and build the library, current source is cryptopp870.zip.\
+This script will download requested source and build the library in /usr/local directory,\
+one has to be a superuser to do that,current source is cryptopp870.zip.\
 Then run deploy.sh script in the project root.\
 Run './makeCrypto.sh -h' and './deploy.sh -h' to see the details.\
 Crypto files (.cryptoKey.sec and .cryptoIv.sec) are created by the server\
 and must be distributed securely to the clients after server startup but\
-before client's startup. Use copyCryptoFiles.sh to distribute crypto files\
-to clients after server startup. Note that key is regenerated on every server\
-restart. Test scripts refresh keys on clients internally.\
-On server shutdown all instances of crypto files must be removed.
+before client started. Use copyCryptoFiles.sh to distribute crypto files\
+to clients after server startup. Optionally key is generated every time the server\
+starts and clients need to use a new key every time. By default however, the key is\
+valid until erased (the setting "InvalidateKeys" is false in ServerOptions.json).\
+Test scripts refresh keys internally.\
 
 Prerequisites:
 
