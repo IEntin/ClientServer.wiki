@@ -116,7 +116,8 @@ Lockless. Processing batches of requests is lockless. Queues of tasks and sessio
 still using locks, but this type of locking is relatively rare for large tasks and does not\
 affect overall performance.
 
-Memory Pooling. Business code and compression/decompression are not allocating after startup.
+Memory reuse. Business code, compression, and encryption are not allocating after short\
+adjustment period.
 
 Builtin optional LZ4 compression.
 
@@ -261,8 +262,8 @@ Processing batches of requests  without locking.\
 Optimized for cache friendliness.\
 Business logic, tasks multithreading, and communication layer are decoupled.
 
-Memory pooling. Most of processing in stable regime after startup is not allocating.\
-Tuning the memory pool size allows to drastically reduce memory footprint of the software,\
+Memory reuse. Most of processing in stable regime after startup is not allocating.\
+Tuning the memory buffer size allows to drastically reduce memory footprint of the software,\
 especially of the client, with moderate speed decrease, which can in turn reduce hardware\
 requirements.
 
