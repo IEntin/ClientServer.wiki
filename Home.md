@@ -1,11 +1,6 @@
 Copyright (C) 2021 Ilya Entin.
 
 ### Fast Linux Lockless Client-Server with FIFO and TCP clients, compression and encryption
-
-CryptoPP released 8.9 of Oct 1, 2023. Observed very significant performance improvement.\
-Rebuild CryptoPP library using scripts/makeCrypto.sh to see about 40% drop of\
-client latency. Will see if it holds...
-
 To test this software clone the project, run './makeCrypto.sh <Crypto++ zip file name>'.\
 This script will download requested source and build the library in /usr/local directory,\
 one has to be a superuser to do that,current source is cryptopp880.zip.\
@@ -268,7 +263,7 @@ Warnings are considered failures.
 
 Using both bidirectional named pipes and tcp.\
 Lockless: except infrequent queue operations.\
-Memory reuse: server and clients almost do not allocate after short warmup period. \
+Memory reuse: server and clients almost do not allocate after short warmup period.\
 Processing batches of requests  without locking.\
 Optimized for cache friendliness.\
 Business logic, tasks multithreading, and communication layer are decoupled.
