@@ -2,7 +2,7 @@ Copyright (C) 2021 Ilya Entin.
 
 ### Fast Linux Lockless Client-Server with FIFO and TCP clients, compression and encryption
 
-Project upgraded for Ubuntu 33.04 and new compiler versions clang++-17 and g++-13.\
+Project upgraded for Ubuntu 23.04 and new compiler versions clang++-17 and g++-13.\
 It is still possible to build binaries with older compilers:\
 ./compile.sh CMPLR=clang++ or CMPLR=g++. Older g++ will log warnings for sanitized builds.
 
