@@ -6,7 +6,7 @@ The server works with multiple mixed tcp and fifo clients.
 
 ## Quick Start
 
-#Prerequisites:
+# Prerequisites:
 
 Header only boost libraries, currently boost 1_84.
 
@@ -24,7 +24,7 @@ and/or\
 gcc, currenrtly 13.2.0\
 some previous versions will do as well.
 
-#Building and Testing
+# Building and Testing
 
 Clone the project, run './makeCrypto.sh <Crypto++ zip file name>'.\
 This script will download requested source and build the library in /usr/local directory,\
@@ -41,7 +41,7 @@ for every message being encrypted and sent for further processing inside the mes
 Tools provided here for saving, copying, and viewing crypto key are intended for\
 testing purposes. Secure procedure for key exchange must be used in a production system.
 
-#Design
+## Design
 
 Business logic, tasks multithreading, and communication layer are decoupled.\
 Business logic is an example of financial calculations. It can be replaced with any\
