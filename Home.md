@@ -41,7 +41,7 @@ sudo cp lib/*.a /usr/lib
 
 #### Notice:
 
-if libcryptopp.a not found\
+if libcryptopp.a was not found\
 rerun 'sudo ./makeCrypto.sh <current release>'
 
 Clone the project, run './makeCrypto.sh <Crypto++ zip file name>'.\
