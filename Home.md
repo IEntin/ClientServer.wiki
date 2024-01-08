@@ -38,7 +38,8 @@ sudo make\
 sudo cp lib/*.a /usr/lib
 
 ### Building and Testing
-Notice:\
+
+#### Notice:
 
 if libcryptopp.a not found\
 rerun 'sudo ./makeCrypto.sh <current release>'
