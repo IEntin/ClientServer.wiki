@@ -38,6 +38,10 @@ sudo make\
 sudo cp lib/*.a /usr/lib
 
 ### Building and Testing
+Notice:\
+
+if libcryptopp.a not found\
+rerun 'sudo ./makeCrypto.sh <current release>'
 
 Clone the project, run './makeCrypto.sh <Crypto++ zip file name>'.\
 This script will download requested source and build the library in /usr/local directory,\
