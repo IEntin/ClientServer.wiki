@@ -10,7 +10,7 @@ This code was built and tested on
 
 1. Ubuntu 23.10\
 gcc 13.2.0\
-clang 17.0.6\
+clang 19.0.0\
 8GB RAM\
 4 cores
 
@@ -27,7 +27,7 @@ Any distribution and/or version supporting C++20 is expected to work as well.
 LZ4 must be installed:\
 'sudo apt-get install liblz4-dev'
 
-Header only boost libraries, currently boost 1_84 must be installed.
+Header only boost libraries, currently boost 1_85, must be installed.
 
 google tests must be installed:\
 'sudo scripts/installGtest.sh'
@@ -52,6 +52,7 @@ Business logic, tasks multithreading, and communication layer are decoupled.
 Encryption: secure keys exchage implemented based on Diffie-Hellman algorithm.\
 AES-256 encryption is used after the keys are set for all sessions.\
 The key is specific for every session / client.
+TBD: Authentication for Diffie-Hellman algorithm.
 
 Tcp communication layer is using boost Asio library. Every session is running in its own thread\
 (io_context per session). This approach has its advantages and disadvantages. There is an\
