@@ -38,6 +38,8 @@ sudo apt-get install binutils
 
 #### Notice:
 
+Simple Diffie-Hellman protocol is replaced with Elliptic-curve Diffie–Hellman (ECDH)
+
 Renamed binary executables server -> serverX and client -> clientX to\
 avoid collision in scripts.
 
