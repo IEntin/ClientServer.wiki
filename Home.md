@@ -31,7 +31,7 @@ For now any distribution and/or version supporting C++20 is expected to work as 
 LZ4 must be installed:\
 'sudo apt-get install liblz4-dev'
 
-Header only boost libraries, currently boost 1_85, must be installed.
+Header only boost libraries, currently boost 1_86, must be installed.
 
 google tests must be installed:\
 'sudo scripts/installGtest.sh'
@@ -61,8 +61,9 @@ Business logic, tasks multithreading, and communication layer are decoupled.
 Encryption: Elliptic-curve Diffie–Hellman (ECDH) protocol is used.\
 Symmetric encryption is used after the key is set for each session/client.\
 The key is specific for every session/client pair.\
-Unlike simple Diffie-Hellman the used protocol is resistant to\
-'Man In The Middle' attack types.
+Unlike simple Diffie-Hellman the protocol in use is resistant to\
+'Man In The Middle' attack types. Headers being sent with the data\
+are encrypted as well.
 
 Tcp communication layer is using boost Asio library. Every session is running in its own thread\
 (io_context per session). This approach has its advantages and disadvantages. There is an\
