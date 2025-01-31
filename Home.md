@@ -1,6 +1,6 @@
 Copyright (C) 2021 Ilya Entin.
 
-# Fast Linux Lockless Client-Server with mixed FIFO and TCP clients, compression and encryption
+# Fast Linux Lock less Client-Server with mixed FIFO and TCP clients, compression and encryption
 
 ## Quick Start
 
@@ -56,7 +56,7 @@ Run './deploy.sh' in the project root, './deploy.sh -h' for details.
 
 ## Design
 
-Business logic, tasks multithreading, and communication layer are decoupled.
+Business logic, tasks multi threading, and communication layer are decoupled.
 
 Encryption: Elliptic-curve Diffie–Hellman (ECDH) protocol is used.\
 Symmetric encryption is used after the key is set for each session/client.\
@@ -64,10 +64,13 @@ The key is specific for every session/client pair.\
 Unlike simple Diffie-Hellman the protocol in use is resistant to\
 'Man In The Middle' attack types. Headers being sent with the data\
 are encrypted as well.\
-The time of exposure of the encryption key in the code is drasically\
+The time of exposure of the encryption key in the code is drastically\
 shortened by obfuscating the key while not in use with nonce obfuscator.\
 The result can be observed by enabling showKey option for the server\
-and/or client.
+and/or client.\
+Closing and restarting the client creates a new encryption key used by a\
+client/session pair providing frequent key rotation. Performance impact\
+is not noticible which can be proven by running runShortSessions.sh script.
 
 Tcp communication layer is using boost Asio library. Every session is running in its own thread\
 (io_context per session). This approach has its advantages and disadvantages. There is an\
