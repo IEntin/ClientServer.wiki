@@ -36,7 +36,7 @@ This limitation will be removed as soon as new versions of gcc/g++ are available
 
 Any distribution and/or version supporting C++20 is expected to work as well.
 
-Header only boost libraries, currently boost 1_87, must be installed.
+Header only boost libraries, currently boost 1_88, must be installed.
 
 lz4 dev version must be installed:\
 'sudo scripts/installLZ4.sh'
@@ -45,10 +45,16 @@ google snappy dev must be installed:\
 current version 1.2.2\
 'sudo apt-get install libsnappy-dev'
 
+libsodium-dev must be installed:\
+'sudo apt install libsodium-dev'
+
 google tests must be installed:\
 'sudo scripts/installGtest.sh'
 
 sudo apt-get install binutils
+
+libcrypto++-dev must beinstalled:\
+'sudo apt-get install libcrypto++-dev libcrypto++-doc libcrypto++-utils'
 
 ### Building and Testing
 
@@ -58,9 +64,6 @@ Simple Diffie-Hellman protocol is replaced with Elliptic-curve Diffie–Hellman 
 
 Renamed binaries server -> serverX and client -> clientX to\
 avoid collision in scripts.
-
-libcryptopp.a is now recreated by make if necessary.\
-No need to run installCryptopp.sh manually.
 
 ...
 
@@ -174,10 +177,15 @@ Preliminary results show that LZ4 gives better elapsed, compression ratio, and u
 SNAPPY is simpler to use, it does not require to save uncompressed size.\
 ZSTD shows the same elapsed as SNAPPY, ~15% slower than LZ4, and high compression ratio as expected.\
 High compression ratio might be good for encryption and security.\
-ZSTD does not require saving of uncompressed size as well.
+ZSTD does not require saving of uncompressed size as well.\
+Software allows mixing different compression algorithms, for instance,\
+server can be configured to compress data using LZ4, but the client usually sending much longer input\
+messages will compress data using ZSTD. Headers accompanying sent data contain necessary information, so that\
+receiving end applies correct decompression algorithm. Some tests in LogicTests.cpp verify this possibility.
 
 Server allows multi phase request processing. The preprocessor phase in the current code\
-is generation of the specific key and sorting requests by this key.
+is generation of the specific key and sorting requests by this key. This can be useful if\
+processing requires data from another source and sorting by the key reduces the number of queries.
 
 Business logic, compression, task multithreading, and communication layers are decoupled.
 
