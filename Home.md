@@ -36,7 +36,7 @@ This limitation will be removed as soon as new versions of gcc/g++ are available
 
 Any distribution and/or version supporting C++20 is expected to work as well.
 
-Header only boost libraries, currently boost 1_88, must be installed.
+Header only boost libraries, currently boost 1_89, must be installed.
 
 lz4 dev version must be installed:\
 'sudo scripts/installLZ4.sh'
@@ -65,13 +65,15 @@ libbotan must be installed:\
 
 There is a choice of encryption libraries to use in this application:\
 Sodium which is the current and Crypto++.\
-To switch one to another one have to replace global definition in\
+To switch one to another one has to replace global definition in\
 common/CryptoDefinitions.h header:\
 constexpr CRYPTO encryption = CRYPTO::CRYPTOSODIUM;\
 to\
 constexpr CRYPTO encryption = CRYPTO::CRYPTOPP;\
 and to rebuild the application.\
-Sodium seems preferable due to the active development of this library.
+Sodium seems preferable due to the active development of this library,\
+besides, valgrind showed significant drop in the number of memory \
+allocations with Sodium.
 
 Renamed binaries server -> serverX and client -> clientX to\
 avoid collision in scripts.
