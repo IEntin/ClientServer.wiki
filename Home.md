@@ -1,3 +1,4 @@
+
 Copyright (C) 2021 Ilya Entin.
 
 # Fast Linux Lockless Client-Server with mixed FIFO and TCP clients, compression and encryption
@@ -55,9 +56,6 @@ libcrypto++-dev must be installed:\
 
 libsodium-dev must be installed:\
 'sudo apt install libsodium-dev'
-
-libbotan must be installed:\
-'sudo apt install libbotan-2-dev'
 
 ### Building and Testing
 
