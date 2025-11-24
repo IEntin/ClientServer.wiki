@@ -73,13 +73,12 @@ allocations with Sodium.
 
 For debugging purposes DebugLog facility allows to print any binary data \
 including sensitive information like cryptographic keys.\
-To use it build the application with compiler flags \
-CPPFLAGS := -g -D_DEBUG ...\
+To use it set Options::_debug to true, by defult it is false\
 and insert lines similar to this where needed:\
 DebugLog::logBinaryData(BOOST_CURRENT_LOCATION, "_key", _key);\
 Definitely, this infomation must be removed in the secure release build.\
-Remove these lines and/or disable debug mode in the makefile by removing\
-compiler flags '-g -D_DEBUG'.
+Remove these lines and/or disable debug mode by setting Options::_debug\
+to the default false.
 
 Renamed binaries server -> serverX and client -> clientX to\
 avoid collision in scripts.
@@ -196,6 +195,7 @@ ZSTD shows the same elapsed as SNAPPY, ~15% slower than LZ4 (ZSTD multithreading
 and high compression ratio as expected.\
 High compression ratio might be good for encryption and security.\
 ZSTD does not require saving of uncompressed size as well.\
+Here metadata  added for LZ4 routine saving uncompressed size at the end of the data string.\
 Software allows mixing different compression algorithms, for instance,\
 server can be configured to compress data using LZ4, but the client usually sending much longer input\
 messages will compress data using ZSTD. Headers accompanying sent data contain the necessary information, \
