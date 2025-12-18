@@ -8,7 +8,7 @@ Copyright (C) 2021 Ilya Entin.
 
 This code was built and tested on
 
-1. Ubuntu 24.10\
+1. Ubuntu 25.04\
 gcc 14.2.0\
 clang 19.1.1\
 8GB RAM\
@@ -16,7 +16,7 @@ clang 19.1.1\
 
 and
 
-2. Ubuntu 24.10\
+2. Ubuntu 25.04\
 gcc 14.2.0\
 clang 19.1.1\
 4GB RAM\
@@ -73,7 +73,7 @@ allocations with Sodium.
 
 For debugging purposes DebugLog facility allows to print any binary data \
 including sensitive information like cryptographic keys.\
-To use it set Options::_debug to true, by defult it is false\
+To use it set Options::_debug to true, by defult it is false \
 and insert lines similar to this where needed:\
 DebugLog::logBinaryData(BOOST_CURRENT_LOCATION, "_key", _key);\
 Definitely, this infomation must be removed in the secure release build.\
@@ -212,7 +212,7 @@ Business logic, compression, task multithreading, and communication layers are d
 
 Business logic is an example of financial calculations I once worked on. This logic finds keywords in the request from another document and performs financial calculations based on the results of this search. There are 10000 requests in a batch, each of these requests is compared with 1000 entries from another document containing keywords, money amounts and other information. The easy way to understand this logic is to look at the responses with diagnostics turned on. The single feature of this code referred in other parts of the application is a signature of the method taking request string_view as a parameter and returning the response string. Different logic from a different field, not necessarily finance, can be plugged in.
 
-To measure the performance of the system the same batch is repeated in an infinite loop, but every time it is created anew from a source file. The server is processing these batches from scratch in each iteration. With one client processing one batch takes about 10 milliseconds on desktop with 4 CPU cores, 8GB RAM on Ubuntu 24.10. Printing to the terminal doubles the latency, use ./clientX > /dev/null or write output to the file to exclude/reduce printing latency.
+To measure the performance of the system the same batch is repeated in an infinite loop, but every time it is created anew from a source file. The server is processing these batches from scratch in each iteration. With one client processing one batch takes about 10 milliseconds on desktop with 4 CPU cores, 8GB RAM on Ubuntu 25.04. Printing to the terminal doubles the latency, use ./clientX > /dev/null or write output to the file to exclude/reduce printing latency.
 
 To test the code manually (not using deploy.sh):
 
