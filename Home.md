@@ -75,7 +75,7 @@ There is an alternative with tuple holding both encryptors\
 for multilayered encryption when two or more layers use different encryption libraries\
 and different secret AES keys to encrypt data more than once and then \
 decrypt data in reverse order at the receiving end with a potential to enhance secrecy.\
-See TestEncryptorTuple.cpp: TEST(DoubleEncryptDecrypt, 0).
+See TestEncryptorTuple.cpp: TEST(DoubleEncryptDecrypt, *).
 
 For debugging purposes DebugLog facility allows to print any binary data \
 including sensitive information like cryptographic keys.\
