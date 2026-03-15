@@ -9,8 +9,8 @@ Copyright (C) 2021 Ilya Entin.
 This code was built and tested on
 
 1. Ubuntu 25.10\
-gcc 14.2.0\
-clang 20.1.2\
+gcc 15.2.0\
+clang 20.1.8\
 8GB RAM\
 8 cores
 
@@ -40,10 +40,6 @@ Header only boost libraries, currently boost 1_90, must be installed.
 
 lz4 dev version must be installed:\
 'sudo scripts/installLZ4.sh'
-
-google snappy dev must be installed:\
-current version 1.2.2\
-'sudo apt-get install libsnappy-dev'
 
 google tests must be installed:\
 'sudo scripts/installGtest.sh'
