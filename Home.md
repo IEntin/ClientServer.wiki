@@ -69,16 +69,17 @@ There is an option to use both encryptors \
 for multilayered encryption when two or more layers use different encryption libraries\
 and different secret AES keys to encrypt data more than once and then \
 decrypt data in reverse order at the receiving end with a potential to enhance secrecy.\
-See TestEncryptorTuple.cpp: TEST(DoubleEncryptDecrypt, *).
+See test_src/DoubleEncryptionTest.cpp.
 
 For debugging purposes DebugLog facility allows to print any binary data \
 including sensitive information like cryptographic keys.\
-To use it set Options::_debug to true, by defult it is false \
-and insert lines similar to this where needed:\
+To use it set Options::_debug to true, by defult it is false, \
+insert lines similar to this where needed:\
 DebugLog::logBinaryData(BOOST_CURRENT_LOCATION, "_key", _key);\
-Definitely, this infomation must be removed in the secure release build.\
+and rebuild the software.\
+Obviously, any sensitive infomation must be removed in the secure release build.\
 Remove these lines and/or disable debug mode by setting Options::_debug\
-to the default false.
+to the default false and rebuild the software.
 
 Renamed binaries server -> serverX and client -> clientX to\
 avoid collision in scripts.
