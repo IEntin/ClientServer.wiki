@@ -12,15 +12,15 @@ This code was built and tested on
 gcc 15.2.0\
 clang 20.1.8\
 8GB RAM\
-8 cores
+4 cores
 
 and
 
-2. Ubuntu 25.10\
+2. Linux Mint 22.3\
 gcc 15.2.0\
 clang 20.1.8\
-4GB RAM\
-4 cores
+8GB RAM\
+8 cores
 
 Note:
 google snappy must be installed:\
@@ -72,14 +72,16 @@ There is an option to use both encryptors \
 for multilayered encryption when two or more layers use different encryption libraries\
 and different secret AES keys to encrypt data more than once and then \
 decrypt data in reverse order at the receiving end with a potential to enhance secrecy.\
-DoubleEncryptionTest.cpp is using simplified implementation with local \
+DoubleEncryptionTest.cpp is using simplified implementation with local (in a single process) \
 authentication and key exchanges. \
-The realistic test with remote authentication and key exchanges is in XdoubleEncryptionTest.cpp.\
+The realistic test with implementation of authentication and Diffie-Hellman protocols remotely \
+for each encryption layer is in XdoubleEncryptionTest.cpp.\
 To enable double encryption Options::_doubleEncryption should be set to true, again no rebuild is\
 necessary. The order of libraries for double encryption is selected by Options::_primaryEncryptor\
-which is always CRYPTOSODIUM and Options::_secondaryEncryptor which can be CRYPTOSODIUM as well or CRYPTOPP.\
-Changing these two requires rebuild. Latency increase due to double encryption is about 7 to 10%. Double encryption\
-is enabled by default;can be disabled in ClientOptions.json and ServerOptions.json without rebuild.
+which is always CRYPTOSODIUM and Options::_secondaryEncryptor which can be CRYPTOSODIUM as well or\
+CRYPTOPP. Changing these two requires rebuild. Latency increase due to double encryption is\
+about 7 to 10%. Double Encryption enabled by default;\
+can be disabled in ClientOptiona.json and ServerOptions.json without rebuild.
 
 For debugging purposes DebugLog facility allows to print any binary data \
 including sensitive information like cryptographic keys.\
