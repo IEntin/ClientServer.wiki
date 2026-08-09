@@ -95,7 +95,7 @@ CryptoSodium::decrypt recoveredNonce:56 7b c1 18 2f 8b 12 a7 4e 1d 8d d2 \
 [----------] 1 test from DISPLAY_DOUBLE_ENCRYPT_NONCE_PASSING (171 ms total)
 
 The table shows correct transfer of unique init vectors from encrypt \
-to decrypt methods in every encryption  layer.\
+to decrypt methods in every encryption  layer.
 
 To enable double encryption Options::_doubleEncryption should be set to true, again no rebuild is\
 necessary. The order of libraries for double encryption is selected by Options::_primaryEncryptor\
