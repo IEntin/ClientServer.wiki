@@ -76,6 +76,9 @@ DoubleEncryptionTest.cpp is using simplified implementation with local (in a sin
 authentication and key exchanges. \
 The realistic test with implementation of authentication and Diffie-Hellman protocols remotely \
 for each encryption layer is in XdoubleEncryptionTest.cpp.\
+There is a test displaying initialization vector (nonce) passing in double encryption. \
+nonce handling seems to be one of the the most frequently mentioned concerns in discussions \
+of multilayered encryption. \
 To enable double encryption Options::_doubleEncryption should be set to true, again no rebuild is\
 necessary. The order of libraries for double encryption is selected by Options::_primaryEncryptor\
 which is always CRYPTOSODIUM and Options::_secondaryEncryptor which can be CRYPTOSODIUM as well or\
@@ -219,9 +222,10 @@ more challenging.
 Server has two phases of request processing: PRFPROCESSTASK and PROCESSTASK.\
 PROCESSTASK phase requeres the data containing prices and other details.\
 These data are contained in the database table with the keys and values calculated from the subtasks content.\
-Multiple entries can be contained under the same key.\
+The key is selected so it is the same for multiple items.\
+Multiple entries will be contained under the same key.\
 PRFPROCESSTASK phase calculates the key for every subtask and then sorts the table by these keys.\
-With this data transformation processing the next subtask quite often requires the same data set as a previous request.\
+With this data transformation processing the next subtask quite often requires the same set of values as a previous request.\
 Caching of that data critically decreases the number of the table searches.\
 See business/Transaction.cpp.\
 Running the PREPROCESSTASK phase is optional and can be found in ServerOptions::_policyEnum;.
