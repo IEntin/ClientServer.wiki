@@ -92,7 +92,7 @@ CryptoSodium::decrypt recoveredNonce:	0xa5 fd 57 cd 6b 68 90 26 c8 8a 4f a8
 CryptoSodium::encrypt nonce:		0x58 aa 2c 6f 25 57 83 b0 44 fa c0 7c \
 CryptoPlPl::encrypt iv:			0x71 ab 6b f7 54 83 81 c3 8f 06 9e 68 02 06 fb 27 \
 CryptoPlPl::decrypt iv:			0x71 ab 6b f7 54 83 81 c3 8f 06 9e 68 02 06 fb 27 \
-CryptoSodium::decrypt recoveredNonce:	0x58 aa 2c 6f 25 57 83 b0 44 fa c0 7c \
+CryptoSodium::decrypt recoveredNonce:	0x58 aa 2c 6f 25 57 83 b0 44 fa c0 7c
 
 [       OK ] DISPLAY_DOUBLE_ENCRYPT_NONCE_PASSING.1 (171 ms) \
 [----------] 1 test from DISPLAY_DOUBLE_ENCRYPT_NONCE_PASSING (171 ms total)
