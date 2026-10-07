@@ -24,7 +24,7 @@ clang 20.1.8\
 
 Note:New code requires c++-23 for ranges support\
 clang++ supports it but not g++\
-build the code with clang++!\
+build the code with clang++!
 
 google snappy must be installed:\
 current version 1.2.2\
