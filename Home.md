@@ -16,14 +16,15 @@ clang 19.1.7\
 
 and
 
-2. Linux Mint 22.3 Zena\
-gcc 15.2.0\
-clang 20.1.8\
+2. Debian GNU/Linux 13 (trixie) \
+gcc (Debian 14.2.0-19) 14.2.0
+clang Debian clang version 19.1.7 (3+b1)
 8GB RAM\
 8 cores
 
-Note:New code requires c++-23 for Ranges support\
-Upgrade gcc and/or clang.
+Note:
+New code requires c++-23 for Range support\
+Upgrade clang and/or gcc versions\
 The problem is usually with gcc. Its version must be at least 14.\
 In this project gcc/g++ is used only to build tests.\
 clang/clang++ is updated earlier.\
@@ -36,6 +37,9 @@ current version 1.2.2\
 
 zstd must be installed:\
 'sudo apt install -y libzstd-dev'
+
+modern linker mold must be installed:\
+sudo apt-get install mold
 
 Note: current gcc versions have documented problems with thread sanitizer.\
 For this reason all TSAN builds are made by clang++.\
