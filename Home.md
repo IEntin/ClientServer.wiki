@@ -7,7 +7,7 @@ Copyright (C) 2021 Ilya Entin.
 ### Prerequisites:
 
 This code was built and tested on
-1
+
 1. Debian GNU Linux 13\
 gcc 14.2.0\
 clang 19.1.7\
