@@ -22,8 +22,8 @@ clang Debian clang version 19.1.7 (3+b1)
 8GB RAM\
 8 cores
 
-The second has SSD and twice as many cores.\
-Shows better results and profiles.
+The second computer has SSD and twice as many cores.\
+Elapsed for 10000 requests is less by ~30% from 18 ms to 12 ms.
 
 Note:
 New code requires c++-23 for Range support\
